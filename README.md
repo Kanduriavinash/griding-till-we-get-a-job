@@ -8,39 +8,6 @@ Normal tech students who are gonna work and learn like put all their efforts to 
 
 Live static web dashboard built for our 5-member group (**Avinash, Sharath, Nishanth, Sricharan, Rajamouli**) to track all 3 parallel tracks in one place — with **Light & Dark mode**, automatic GitHub sync, and zero backend servers.
 
-- **Live Hosting Options:**
-  - **Vercel (Fastest, 1 click):** Import `Kanduriavinash/griding-till-we-get-a-job` on Vercel (auto-detects Vite, zero config).
-  - **GitHub Pages:** Open **Settings → Pages → Source → GitHub Actions**, create `.github/workflows/deploy.yml` directly in GitHub's web editor with:
-    ```yaml
-    name: Deploy to GitHub Pages
-    on:
-      push:
-        branches: [main]
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    jobs:
-      deploy:
-        environment:
-          name: github-pages
-          url: ${{ steps.deployment.outputs.page_url }}
-        runs-on: ubuntu-latest
-        steps:
-          - uses: actions/checkout@v4
-          - uses: actions/setup-node@v4
-            with:
-              node-version: 22
-              cache: npm
-          - run: npm ci && npm run build
-          - uses: actions/configure-pages@v5
-          - uses: actions/upload-pages-artifact@v3
-            with:
-              path: dist
-          - id: deployment
-            uses: actions/deploy-pages@v4
-    ```
-
 ### The 3 Parallel Tracks
 
 1. **DSA Track (`228` Problems)**
