@@ -1,14 +1,6 @@
 {
   "memberId": "sharath",
-  "updatedAt": "2026-12-13T18:33:54.553Z",
-  "problems": {
-    "int-w1-p1": {
-      "status": "todo",
-      "note": "",
-      "code": "",
-      "language": "",
-      "updatedAt": "2026-12-13T18:33:54.553Z"
-    }
-  },
+  "updatedAt": "2026-12-13T18:00:00.000Z",
+  "problems": {},
   "learnedNoteIds": []
 }
