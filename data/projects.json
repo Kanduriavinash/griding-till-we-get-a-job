@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-13T18:00:00.000Z",
+  "projects": [
+    {
+      "id": "proj-week-1-llm",
+      "week": 1,
+      "title": "Building an LLM",
+      "subtitle": "From Scratch — Tokenization, Attention, Transformer & Training Loop",
+      "description": "Week 1 flagship build: designing and coding our own Large Language Model from scratch while mastering the math, neural networks, and systems concepts behind it.",
+      "status": "coming_soon",
+      "techStack": ["Python", "PyTorch", "Transformers", "From Scratch"],
+      "repoUrl": "",
+      "milestones": [],
+      "updatedAt": "2026-12-13T18:00:00.000Z"
+    }
+  ]
+}
