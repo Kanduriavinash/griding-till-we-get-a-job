@@ -1,13 +1,14 @@
 {
   "memberId": "avinash",
-  "updatedAt": "2026-12-13T19:16:35.315Z",
+  "updatedAt": "2026-12-13T19:25:35.305Z",
   "problems": {
     "beg-w1-p1": {
-      "status": "todo",
+      "status": "solved",
       "note": "",
       "code": "",
       "language": "Python",
-      "updatedAt": "2026-12-13T19:14:39.563Z"
+      "updatedAt": "2026-12-13T19:25:35.305Z",
+      "solvedAt": "2026-12-13T19:25:35.305Z"
     },
     "int-w1-p1": {
       "status": "todo",
