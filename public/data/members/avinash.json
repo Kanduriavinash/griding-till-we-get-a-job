@@ -1,6 +1,6 @@
 {
   "memberId": "avinash",
-  "updatedAt": "2026-12-14T10:41:15.139Z",
+  "updatedAt": "2026-12-14T11:27:21.756Z",
   "problems": {
     "beg-w2-p1": {
       "status": "solved",
@@ -171,5 +171,12 @@
       "solvedAt": "2026-12-14T10:41:15.139Z"
     }
   },
-  "learnedNoteIds": []
+  "learnedNoteIds": [],
+  "roadmapProgress": {
+    "build-llm::llm-attention": {
+      "status": "done",
+      "note": "",
+      "updatedAt": "2026-12-14T11:27:21.756Z"
+    }
+  }
 }
