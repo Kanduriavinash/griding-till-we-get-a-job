@@ -14,6 +14,7 @@ import {
   writeLocalCache,
 } from '../services/githubSync';
 import type {
+  CustomRoadmapsData,
   DsaCatalog,
   DsaProblem,
   GitHubSyncConfig,
@@ -24,6 +25,8 @@ import type {
   ProblemStatus,
   ProjectItem,
   ProjectsData,
+  RoadmapDefinition,
+  RoadmapNodeProgress,
   SquadMemberId,
   SyncState,
 } from '../types';
@@ -33,6 +36,7 @@ const ACTIVE_MEMBER_KEY = 'grinding_squad_active_member_v1';
 const PATH_DSA = 'public/data/dsa-problems.json';
 const PATH_PROJECTS = 'public/data/projects.json';
 const PATH_LEARNING = 'public/data/learning-notes.json';
+const PATH_CUSTOM_ROADMAPS = 'public/data/custom-roadmaps.json';
 const memberRepoPath = (id: SquadMemberId) => `public/data/members/${id}.json`;
 
 function emptyMemberData(id: SquadMemberId): MemberProgressData {
@@ -41,6 +45,7 @@ function emptyMemberData(id: SquadMemberId): MemberProgressData {
     updatedAt: new Date(0).toISOString(),
     problems: {},
     learnedNoteIds: [],
+    roadmapProgress: {},
   };
 }
 
@@ -52,12 +57,38 @@ function mergeMemberProgress(remote: MemberProgressData, local: MemberProgressDa
       mergedProblems[pid] = localEntry;
     }
   }
+  const mergedRoadmapProgress: Record<string, RoadmapNodeProgress> = {
+    ...(remote.roadmapProgress || {}),
+  };
+  for (const [key, localEntry] of Object.entries(local.roadmapProgress || {})) {
+    const remoteEntry = mergedRoadmapProgress[key];
+    if (!remoteEntry || localEntry.updatedAt >= remoteEntry.updatedAt) {
+      mergedRoadmapProgress[key] = localEntry;
+    }
+  }
   const learnedSet = new Set([...(remote.learnedNoteIds || []), ...(local.learnedNoteIds || [])]);
   return {
     memberId: local.memberId,
     updatedAt: local.updatedAt >= remote.updatedAt ? local.updatedAt : remote.updatedAt,
     problems: mergedProblems,
     learnedNoteIds: [...learnedSet],
+    roadmapProgress: mergedRoadmapProgress,
+  };
+}
+
+function mergeCustomRoadmaps(remote: CustomRoadmapsData, local: CustomRoadmapsData): CustomRoadmapsData {
+  const map = new Map<string, RoadmapDefinition>();
+  for (const r of remote.roadmaps) map.set(r.id, r);
+  for (const r of local.roadmaps) {
+    const prev = map.get(r.id);
+    if (!prev || (r.updatedAt || '') >= (prev.updatedAt || '')) {
+      map.set(r.id, r);
+    }
+  }
+  return {
+    version: Math.max(remote.version, local.version),
+    updatedAt: new Date().toISOString(),
+    roadmaps: [...map.values()],
   };
 }
 
@@ -136,6 +167,11 @@ export function useSquadStore() {
     updatedAt: '',
     notes: [],
   });
+  const [customRoadmapsData, setCustomRoadmapsData] = useState<CustomRoadmapsData>({
+    version: 1,
+    updatedAt: '',
+    roadmaps: [],
+  });
   const [membersData, setMembersData] = useState<Record<SquadMemberId, MemberProgressData>>(() => {
     const init = {} as Record<SquadMemberId, MemberProgressData>;
     for (const m of SQUAD_MEMBERS) {
@@ -154,6 +190,8 @@ export function useSquadStore() {
   projectsRef.current = projectsData;
   const learningRef = useRef(learningData);
   learningRef.current = learningData;
+  const customRoadmapsRef = useRef(customRoadmapsData);
+  customRoadmapsRef.current = customRoadmapsData;
   const membersRef = useRef(membersData);
   membersRef.current = membersData;
 
@@ -217,10 +255,11 @@ export function useSquadStore() {
     };
 
     try {
-      const [dsaRes, projRes, learnRes, ...memberResults] = await Promise.all([
+      const [dsaRes, projRes, learnRes, customRmRes, ...memberResults] = await Promise.all([
         loadOne<DsaCatalog>(PATH_DSA, 'data/dsa-problems.json', { version: 1, updatedAt: '', topics: [], problems: [] }, mergeDsaCatalog),
         loadOne<ProjectsData>(PATH_PROJECTS, 'data/projects.json', { version: 1, updatedAt: '', projects: [] }, mergeProjects),
         loadOne<LearningNotesData>(PATH_LEARNING, 'data/learning-notes.json', { version: 1, updatedAt: '', notes: [] }, mergeLearningNotes),
+        loadOne<CustomRoadmapsData>(PATH_CUSTOM_ROADMAPS, 'data/custom-roadmaps.json', { version: 1, updatedAt: '', roadmaps: [] }, mergeCustomRoadmaps),
         ...SQUAD_MEMBERS.map((m) =>
           loadOne<MemberProgressData>(
             memberRepoPath(m.id),
@@ -234,6 +273,7 @@ export function useSquadStore() {
       setCatalog(dsaRes.data);
       setProjectsData(projRes.data);
       setLearningData(learnRes.data);
+      setCustomRoadmapsData(customRmRes.data);
 
       const nextMembers = {} as Record<SquadMemberId, MemberProgressData>;
       SQUAD_MEMBERS.forEach((m, idx) => {
@@ -245,6 +285,7 @@ export function useSquadStore() {
         dsaRes.fromGitHub ||
         projRes.fromGitHub ||
         learnRes.fromGitHub ||
+        customRmRes.fromGitHub ||
         memberResults.some((r) => r.fromGitHub);
 
       const now = new Date().toISOString();
@@ -387,6 +428,15 @@ export function useSquadStore() {
             mergeDsaCatalog
           );
           setCatalog(synced.syncedData);
+        } else if (path === PATH_CUSTOM_ROADMAPS) {
+          const synced = await putGitHubFileWithMerge(
+            cfg,
+            path,
+            cached as CustomRoadmapsData,
+            'chore(roadmaps): sync custom roadmaps',
+            mergeCustomRoadmaps
+          );
+          setCustomRoadmapsData(synced.syncedData);
         } else if (path.startsWith('public/data/members/')) {
           const id = path.split('/').pop()?.replace('.json', '') as SquadMemberId;
           const synced = await putGitHubFileWithMerge(
@@ -658,6 +708,115 @@ export function useSquadStore() {
     [persistFile]
   );
 
+  const updateMemberRoadmapNode = useCallback(
+    async (
+      memberId: SquadMemberId,
+      roadmapId: string,
+      nodeId: string,
+      patch: Partial<RoadmapNodeProgress>,
+      nodeTitle?: string
+    ) => {
+      const now = new Date().toISOString();
+      const key = `${roadmapId}::${nodeId}`;
+      const current = membersRef.current[memberId] ?? emptyMemberData(memberId);
+      const currentMap = current.roadmapProgress ?? {};
+      const existing: RoadmapNodeProgress = currentMap[key] ?? {
+        status: 'pending',
+        note: '',
+        updatedAt: now,
+      };
+      const nextEntry: RoadmapNodeProgress = {
+        ...existing,
+        ...patch,
+        updatedAt: now,
+      };
+      const updatedMember: MemberProgressData = {
+        ...current,
+        updatedAt: now,
+        roadmapProgress: {
+          ...currentMap,
+          [key]: nextEntry,
+        },
+      };
+
+      const nextMembersMap = { ...membersRef.current, [memberId]: updatedMember };
+      membersRef.current = nextMembersMap;
+      setMembersData(nextMembersMap);
+
+      const label = nodeTitle ? `${roadmapId}/${nodeTitle}` : key;
+      const synced = await persistFile(
+        memberRepoPath(memberId),
+        updatedMember,
+        `roadmap(${memberId}): ${nextEntry.status} ${label}`,
+        mergeMemberProgress
+      );
+      setMembersData((prev) => {
+        const merged = { ...prev, [memberId]: synced };
+        membersRef.current = merged;
+        return merged;
+      });
+    },
+    [persistFile]
+  );
+
+  const saveCustomRoadmap = useCallback(
+    async (roadmap: RoadmapDefinition) => {
+      const now = new Date().toISOString();
+      const prev = customRoadmapsRef.current;
+      const exists = prev.roadmaps.some((r) => r.id === roadmap.id);
+      const stamped: RoadmapDefinition = {
+        ...roadmap,
+        isCustom: true,
+        updatedAt: now,
+      };
+      const nextList = exists
+        ? prev.roadmaps.map((r) => (r.id === roadmap.id ? stamped : r))
+        : [...prev.roadmaps, stamped];
+      const updated: CustomRoadmapsData = {
+        ...prev,
+        updatedAt: now,
+        roadmaps: nextList,
+      };
+
+      customRoadmapsRef.current = updated;
+      setCustomRoadmapsData(updated);
+
+      const synced = await persistFile(
+        PATH_CUSTOM_ROADMAPS,
+        updated,
+        `roadmap: save custom "${roadmap.title}"`,
+        mergeCustomRoadmaps
+      );
+      customRoadmapsRef.current = synced;
+      setCustomRoadmapsData(synced);
+    },
+    [persistFile]
+  );
+
+  const deleteCustomRoadmap = useCallback(
+    async (roadmapId: string, title: string) => {
+      const now = new Date().toISOString();
+      const prev = customRoadmapsRef.current;
+      const updated: CustomRoadmapsData = {
+        ...prev,
+        updatedAt: now,
+        roadmaps: prev.roadmaps.filter((r) => r.id !== roadmapId),
+      };
+
+      customRoadmapsRef.current = updated;
+      setCustomRoadmapsData(updated);
+
+      const synced = await persistFile(
+        PATH_CUSTOM_ROADMAPS,
+        updated,
+        `roadmap: delete custom "${title}"`
+      );
+      customRoadmapsRef.current = synced;
+      setCustomRoadmapsData(synced);
+    },
+    [persistFile]
+  );
+
   const clearPendingChanges = useCallback(async () => {
     clearAllPendingCache();
     setPendingCount(0);
@@ -675,6 +834,7 @@ export function useSquadStore() {
     catalog,
     projectsData,
     learningData,
+    customRoadmapsData,
     membersData,
     refreshFromRemote,
     pushAllPending,
@@ -685,5 +845,8 @@ export function useSquadStore() {
     saveLearningNote,
     deleteLearningNote,
     toggleNoteLearned,
+    updateMemberRoadmapNode,
+    saveCustomRoadmap,
+    deleteCustomRoadmap,
   };
 }

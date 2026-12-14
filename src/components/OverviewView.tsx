@@ -6,10 +6,13 @@ import {
   CheckCircle2,
   Code2,
   FolderGit2,
+  Map as MapIcon,
   Users,
 } from 'lucide-react';
 import { MEMBER_MAP, SQUAD_MEMBERS } from '../constants/squad';
+import { BUILTIN_ROADMAPS } from '../data/roadmaps';
 import type {
+  CustomRoadmapsData,
   DashboardTab,
   DsaCatalog,
   DsaProblem,
@@ -24,10 +27,12 @@ interface OverviewViewProps {
   catalog: DsaCatalog;
   projectsData: ProjectsData;
   learningData: LearningNotesData;
+  customRoadmapsData: CustomRoadmapsData;
   membersData: Record<SquadMemberId, MemberProgressData>;
   activeMember: SquadMemberId;
   onSelectMember: (id: SquadMemberId) => void;
   onNavigateTab: (tab: DashboardTab) => void;
+  onOpenRoadmap: (roadmapId: string) => void;
   onSelectProblem: (problem: DsaProblem) => void;
 }
 
@@ -35,10 +40,12 @@ export function OverviewView({
   catalog,
   projectsData,
   learningData,
+  customRoadmapsData,
   membersData,
   activeMember,
   onSelectMember,
   onNavigateTab,
+  onOpenRoadmap,
   onSelectProblem,
 }: OverviewViewProps) {
   const beginnerTotal = useMemo(
@@ -122,11 +129,15 @@ export function OverviewView({
   }, [membersData, problemMap]);
 
   const firstProject = projectsData.projects[0];
+  const totalRoadmaps = BUILTIN_ROADMAPS.length + (customRoadmapsData.roadmaps?.length ?? 0);
+  const activeRoadmapDone = Object.values(
+    membersData[activeMember]?.roadmapProgress ?? {}
+  ).filter((p) => p.status === 'done').length;
 
   return (
     <div className="space-y-6">
-      {/* Top 3 Tracks Summary */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      {/* Top Tracks Summary */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <button
           type="button"
           onClick={() => onNavigateTab('dsa')}
@@ -148,7 +159,40 @@ export function OverviewView({
           </div>
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
             Group total solves: <strong className="text-gray-800 dark:text-gray-200">{totalCombinedSolves}</strong> ·
-            Beginner ({beginnerTotal}) + Intermediate ({intermediateTotal})
+            Beg ({beginnerTotal}) + Int ({intermediateTotal})
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigateTab('roadmaps')}
+          className="group rounded-xl border border-gray-200 bg-white p-5 text-left shadow-xs transition hover:border-gray-300 dark:border-gray-800 dark:bg-[#161b22] dark:hover:border-gray-700"
+        >
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
+              <MapIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" /> Roadmaps
+            </span>
+            <ArrowRight className="h-4 w-4 text-gray-400 transition group-hover:translate-x-0.5 group-hover:text-gray-700 dark:group-hover:text-gray-200" />
+          </div>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="font-mono text-2xl font-bold text-gray-900 dark:text-white">
+              {totalRoadmaps}
+            </span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              interactive maps
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            <strong className="text-gray-800 dark:text-gray-200">{activeRoadmapDone}</strong> topics done ·{' '}
+            <span
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenRoadmap('build-llm');
+              }}
+              className="underline hover:text-blue-600 dark:hover:text-blue-400"
+            >
+              Build an LLM
+            </span>
           </p>
         </button>
 
@@ -159,7 +203,7 @@ export function OverviewView({
         >
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
-              <FolderGit2 className="h-4 w-4 text-amber-600 dark:text-amber-400" /> Track 2 · Weekly Projects
+              <FolderGit2 className="h-4 w-4 text-cyan-600 dark:text-cyan-400" /> Track 2 · Projects
             </span>
             <ArrowRight className="h-4 w-4 text-gray-400 transition group-hover:translate-x-0.5 group-hover:text-gray-700 dark:group-hover:text-gray-200" />
           </div>
@@ -167,11 +211,10 @@ export function OverviewView({
             <span className="font-mono text-2xl font-bold text-gray-900 dark:text-white">
               {projectsData.projects.length}
             </span>
-            <span className="text-xs text-gray-500 dark:text-gray-400">Project(s) queued</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">queued</span>
           </div>
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Week 1: <strong className="text-gray-800 dark:text-gray-200">{firstProject?.title ?? 'Building an LLM'}</strong>{' '}
-            (Coming Soon)
+            Week 1: <strong className="text-gray-800 dark:text-gray-200">{firstProject?.title ?? 'Building an LLM'}</strong>
           </p>
         </button>
 
@@ -182,7 +225,7 @@ export function OverviewView({
         >
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300">
-              <BookOpen className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> Track 3 · Learning Notes
+              <BookOpen className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> Track 3 · Learning
             </span>
             <ArrowRight className="h-4 w-4 text-gray-400 transition group-hover:translate-x-0.5 group-hover:text-gray-700 dark:group-hover:text-gray-200" />
           </div>
@@ -190,10 +233,10 @@ export function OverviewView({
             <span className="font-mono text-2xl font-bold text-gray-900 dark:text-white">
               {learningData.notes.length}
             </span>
-            <span className="text-xs text-gray-500 dark:text-gray-400">Topics in Text Editor</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">notes</span>
           </div>
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            AI/LLM, OS, DBMS &amp; terminologies — click to add and edit notes
+            AI/LLM, OS, DBMS &amp; terminologies
           </p>
         </button>
       </div>

@@ -6,6 +6,7 @@ import {
   Code2,
   FolderGit2,
   LayoutDashboard,
+  Map as MapIcon,
   Moon,
   RefreshCw,
   Sun,
@@ -29,7 +30,8 @@ interface NavbarProps {
 
 const NAV_TABS: Array<{ id: DashboardTab; label: string; icon: typeof LayoutDashboard }> = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'dsa', label: 'DSA Track', icon: Code2 },
+  { id: 'dsa', label: 'DSA', icon: Code2 },
+  { id: 'roadmaps', label: 'Roadmaps', icon: MapIcon },
   { id: 'projects', label: 'Projects', icon: FolderGit2 },
   { id: 'learning', label: 'Learning', icon: BookOpen },
 ];
@@ -65,9 +67,9 @@ export function Navbar({
     }
     if (syncState.status === 'synced') {
       return (
-        <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-300">
+        <span className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-300">
           <Cloud className="h-3.5 w-3.5" />
-          GitHub Synced
+          Synced
         </span>
       );
     }
@@ -89,14 +91,14 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-gray-200 bg-white transition-colors dark:border-gray-800 dark:bg-[#161b22]">
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-base font-bold tracking-tight text-gray-900 dark:text-gray-100">
+      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="whitespace-nowrap text-sm font-bold tracking-tight text-gray-900 dark:text-gray-100 sm:text-base">
               Grinding Till We Get A Job
             </h1>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              DSA · Weekly Projects · Tech Concepts
+            <p className="whitespace-nowrap text-[11px] text-gray-500 dark:text-gray-400">
+              DSA · Roadmaps · Projects · Notes
             </p>
           </div>
 
@@ -128,7 +130,7 @@ export function Navbar({
           </div>
         </div>
 
-        <nav className="flex items-center gap-1 overflow-x-auto rounded-lg border border-gray-200 bg-gray-100/80 p-1 dark:border-gray-800 dark:bg-[#0d1117]">
+        <nav className="flex shrink-0 items-center gap-1 overflow-x-auto rounded-lg border border-gray-200 bg-gray-100/80 p-1 dark:border-gray-800 dark:bg-[#0d1117] lg:overflow-visible">
           {NAV_TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -137,22 +139,24 @@ export function Navbar({
                 key={tab.id}
                 type="button"
                 onClick={() => onTabChange(tab.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition sm:text-sm ${
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium transition sm:text-[13px] ${
                   active
                     ? 'bg-white text-gray-900 shadow-xs dark:bg-[#1c2128] dark:text-white'
                     : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <Icon className="h-3.5 w-3.5" />
                 {tab.label}
               </button>
             );
           })}
         </nav>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Member:</span>
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 lg:flex-nowrap">
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span className="hidden text-xs font-medium text-gray-500 dark:text-gray-400 xl:inline">
+              Member:
+            </span>
             <SelectMenu
               ariaLabel="Select active member"
               value={activeMember}
@@ -163,7 +167,7 @@ export function Navbar({
             />
           </div>
 
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
             <button
               type="button"
               onClick={onToggleTheme}
@@ -177,7 +181,7 @@ export function Navbar({
               type="button"
               onClick={onRefresh}
               title="Pull latest from GitHub"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 shadow-2xs transition hover:bg-gray-50 dark:border-gray-700 dark:bg-[#161b22] dark:text-gray-200 dark:hover:bg-[#1f2630]"
+              className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 shadow-2xs transition hover:bg-gray-50 dark:border-gray-700 dark:bg-[#161b22] dark:text-gray-200 dark:hover:bg-[#1f2630]"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${syncState.status === 'syncing' ? 'animate-spin' : ''}`} />
               Sync
@@ -186,6 +190,7 @@ export function Navbar({
               type="button"
               onClick={onOpenSyncModal}
               title={syncState.message}
+              className="shrink-0"
             >
               {renderSyncBadge()}
             </button>
