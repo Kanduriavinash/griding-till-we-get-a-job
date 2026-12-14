@@ -1,6 +1,6 @@
 {
   "memberId": "avinash",
-  "updatedAt": "2026-12-14T10:40:31.375Z",
+  "updatedAt": "2026-12-14T10:40:33.790Z",
   "problems": {
     "beg-w2-p1": {
       "status": "solved",
@@ -97,6 +97,14 @@
       "language": "",
       "updatedAt": "2026-12-14T10:40:31.375Z",
       "solvedAt": "2026-12-14T10:40:31.375Z"
+    },
+    "beg-w1-p9": {
+      "status": "solved",
+      "note": "",
+      "code": "",
+      "language": "",
+      "updatedAt": "2026-12-14T10:40:33.790Z",
+      "solvedAt": "2026-12-14T10:40:33.790Z"
     }
   },
   "learnedNoteIds": []
