@@ -54,24 +54,6 @@ For every topic, follow this cycle:
 
 ---
 
-# The seven-day roadmap
-
-This is our target schedule. Some concepts may take more time than expected. Understanding matters more than racing through the list.
-
-| Day | Main topics | What we should build |
-|---|---|---|
-| Day 1 | Mathematics, Machine Learning fundamentals and PyTorch basics | Tensor experiments, autograd experiments and a small neural network training loop |
-| Day 2 | NLP, tokenisation, BPE, vocabulary and embeddings | Text-to-token pipeline and a dataset loader |
-| Day 3 | Transformers, Query/Key/Value and attention | Self-attention and a Transformer block in PyTorch |
-| Day 4 | GPT architecture and next-token prediction | A small decoder-only GPT model |
-| Day 5 | Training, optimisation and evaluation | Train the tiny GPT, save checkpoints and generate text |
-| Day 6 | Open-weight models, embeddings and RAG | A local model that can answer questions using our own documents |
-| Day 7 | Application engineering, testing and deployment | A basic PersonalGPT prototype with a chat interface and backend |
-
-The practical assistant track can use a pretrained model while our from-scratch GPT is being developed. Fine-tuning is optional and depends on our hardware, dataset and available time. We should prioritise a reliable, evaluated RAG workflow before attempting fine-tuning.
-
----
-
 # PART 1 — Mathematics for LLMs
 
 We do not need to become mathematicians, but we do need to understand the mathematical operations happening inside neural networks. A language model converts text into numbers and repeatedly performs operations on those numbers.
