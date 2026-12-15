@@ -1,13 +1,14 @@
 {
   "memberId": "nishanth",
-  "updatedAt": "2026-12-14T16:26:49.774Z",
+  "updatedAt": "2026-12-15T14:56:58.366Z",
   "problems": {
     "beg-w1-p1": {
-      "status": "todo",
+      "status": "solved",
       "note": "",
       "code": "",
       "language": "",
-      "updatedAt": "2026-12-14T16:26:49.774Z"
+      "updatedAt": "2026-12-15T14:56:58.366Z",
+      "solvedAt": "2026-12-15T14:56:58.366Z"
     }
   },
   "learnedNoteIds": []
