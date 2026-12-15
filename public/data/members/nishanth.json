@@ -1,6 +1,6 @@
 {
   "memberId": "nishanth",
-  "updatedAt": "2026-12-15T17:06:14.259Z",
+  "updatedAt": "2026-12-15T17:53:24.982Z",
   "problems": {
     "beg-w1-p1": {
       "status": "solved",
@@ -17,7 +17,16 @@
       "language": "",
       "updatedAt": "2026-12-15T17:06:14.259Z",
       "solvedAt": "2026-12-15T17:06:14.259Z"
+    },
+    "beg-w2-p7": {
+      "status": "solved",
+      "note": "",
+      "code": "",
+      "language": "",
+      "updatedAt": "2026-12-15T17:53:24.982Z",
+      "solvedAt": "2026-12-15T17:53:24.982Z"
     }
   },
-  "learnedNoteIds": []
+  "learnedNoteIds": [],
+  "roadmapProgress": {}
 }
